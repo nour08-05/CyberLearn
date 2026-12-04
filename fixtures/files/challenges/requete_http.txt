@@ -1,0 +1,6 @@
+GET /api/v1/profile HTTP/1.1
+Host: shop.example.local
+User-Agent: Mozilla/5.0
+Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDQyIiwibmFtZSI6Imd1ZXN0Iiwicm9sZSI6InVzZXIiLCJub3RlIjoiQ1lCRVJ7and0X3A0eWwwNGRfbjB0X3MzY3IzdH0iLCJpYXQiOjE3NjQwMDAwMDB9.QruXB9x3iKLBvoHg9lbbVEicmYZR6yoBcdlS7kx14DA
+Connection: close

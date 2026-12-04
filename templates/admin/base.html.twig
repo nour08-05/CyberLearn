@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+{% block title %}{% block admin_title %}Administration{% endblock %} · Admin{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('styles/admin.css') }}">{% endblock %}
+{% block importmap %}{{ importmap('admin', {'nonce': csp_nonce('script')}) }}{% endblock %}
+{% block body %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="admin-shell" data-controller="navbar">
+    <aside class="admin-side" data-navbar-target="menu">
+        <a href="{{ path('app_home') }}" class="navbar-brand text-white fw-bold d-flex align-items-center gap-2 mb-3 px-2"><span class="brand-logo"><i class="bi bi-shield-lock-fill"></i></span>CyberLearn</a>
+        <div class="side-title">Pilotage</div>
+        <a href="{{ path('admin_dashboard') }}" class="{{ route == 'admin_dashboard' ? 'active' }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+        <div class="side-title">Contenus</div>
+        {% for item in [
+            ['admin_category', 'tags', 'Catégories'],
+            ['admin_course', 'journal-code', 'Cours et sessions'],
+            ['admin_challenge', 'flag', 'Défis CTF'],
+            ['admin_badge', 'award', 'Badges']
+        ] %}
+            <a href="{{ path(item[0] ~ '_index') }}" class="{{ route starts with item[0] ? 'active' }}"><i class="bi bi-{{ item[1] }}"></i> {{ item[2] }}</a>
+        {% endfor %}
+        <div class="side-title">Activité</div>
+        {% for item in [
+            ['admin_enrollment', 'calendar-check', 'Réservations'],
+            ['admin_submission', 'send-check', 'Soumissions'],
+            ['admin_team', 'people', 'Équipes'],
+            ['admin_user', 'person-gear', 'Utilisateurs'],
+            ['admin_audit', 'journal-text', "Journal d'audit"]
+        ] %}
+            <a href="{{ path(item[0] ~ '_index') }}" class="{{ route starts with item[0] ? 'active' }}"><i class="bi bi-{{ item[1] }}"></i> {{ item[2] }}</a>
+        {% endfor %}
+        <div class="side-title">Compte</div>
+        <a href="{{ path('app_home') }}"><i class="bi bi-box-arrow-up-right"></i> Voir le site</a>
+        <a href="{{ logout_path('main') }}" class="text-danger"><i class="bi bi-power"></i> Déconnexion</a>
+    </aside>
+    <div class="admin-main">
+        <div class="admin-top">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-ghost btn-sm admin-toggle" data-action="navbar#toggle"><i class="bi bi-list"></i></button>
+                <h1 class="h3 fw-bold mb-0">{% block page_title %}{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2">{% block actions %}{% endblock %}<span class="avatar" title="{{ app.user.pseudo }}">{{ app.user.initials }}</span></div>
+        </div>
+        {{ include('partials/_flashes.html.twig') }}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

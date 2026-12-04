@@ -1,0 +1,15 @@
+03:12:02 query[A] update.microsoft.com from 10.0.0.42
+03:12:07 query[A] api.github.com from 10.0.0.42
+03:12:08 query[TXT] 00-43594245527b.x.evil-cdn.example from 10.0.0.42
+03:12:12 query[A] api.github.com from 10.0.0.42
+03:12:13 query[TXT] 01-646e355f7475.x.evil-cdn.example from 10.0.0.42
+03:12:14 query[A] www.google.com from 10.0.0.42
+03:12:15 query[TXT] 02-6e6e336c5f33.x.evil-cdn.example from 10.0.0.42
+03:12:19 query[A] cdn.jsdelivr.net from 10.0.0.42
+03:12:23 query[A] api.github.com from 10.0.0.42
+03:12:27 query[A] www.google.com from 10.0.0.42
+03:12:28 query[TXT] 03-7866316c7472.x.evil-cdn.example from 10.0.0.42
+03:12:29 query[A] www.google.com from 10.0.0.42
+03:12:33 query[A] cdn.jsdelivr.net from 10.0.0.42
+03:12:34 query[A] update.microsoft.com from 10.0.0.42
+03:12:35 query[TXT] 04-347431306e7d.x.evil-cdn.example from 10.0.0.42

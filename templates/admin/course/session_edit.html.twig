@@ -1,0 +1,5 @@
+{% extends 'admin/base.html.twig' %}
+{% block page_title %}<a href="{{ path('admin_course_sessions', {id: session.course.id}) }}" class="text-muted"><i class="bi bi-arrow-left"></i></a> Modifier la session{% endblock %}
+{% block content %}
+<div class="glass p-4">{{ form_start(form) }}{{ form_widget(form) }}<button class="btn btn-cyber">Enregistrer</button>{{ form_end(form) }}</div>
+{% endblock %}

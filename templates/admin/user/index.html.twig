@@ -1,0 +1,37 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}Utilisateurs{% endblock %}
+{% block page_title %}<i class="bi bi-person-gear text-cyan me-2"></i>Utilisateurs{% endblock %}
+{% block content %}
+<form class="glass p-3 mb-3 d-flex gap-2" method="get">
+    <div class="search-box flex-grow-1"><i class="bi bi-search"></i><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Pseudo ou e-mail"></div>
+    <button class="btn btn-ghost">Rechercher</button>
+</form>
+<div class="glass p-2 table-wrap">
+    <table class="table table-hover table-admin mb-0">
+        <thead><tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>Score</th><th>Équipe</th><th>Inscrit</th><th>Dernière connexion</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="avatar">{{ u.initials }}</span><strong>{{ u.pseudo }}</strong></div></td>
+                <td class="small">{{ u.email }}</td>
+                <td>{% if u.admin %}<span class="badge text-bg-danger">Admin</span>{% else %}<span class="badge text-bg-dark">Apprenant</span>{% endif %}</td>
+                <td class="mono">{{ u.score }}</td>
+                <td>{{ u.team ? u.team.name : '—' }}</td>
+                <td class="small">{{ u.createdAt|date_fr(false) }}</td>
+                <td class="small text-muted">{{ u.lastLoginAt|ago }}</td>
+                <td>{% if u.blocked %}<span class="badge text-bg-danger"><i class="bi bi-lock"></i> Bloqué</span>{% else %}<span class="badge text-bg-success">Actif</span>{% endif %}</td>
+                <td class="text-end"><div class="d-inline-flex gap-1">
+                    <a href="{{ path('admin_user_edit', {id: u.id}) }}" class="btn btn-sm btn-ghost"><i class="bi bi-pencil"></i></a>
+                    {% if u != app.user %}
+                    <form method="post" action="{{ path('admin_user_toggle_block', {id: u.id}) }}" data-controller="confirm" data-confirm-message-value="{{ u.blocked ? 'Débloquer' : 'Bloquer' }} {{ u.pseudo }} ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('block' ~ u.id) }}">
+                        <button class="btn btn-sm btn-ghost {{ u.blocked ? 'text-success' : 'text-danger' }}" title="{{ u.blocked ? 'Débloquer' : 'Bloquer' }}"><i class="bi bi-{{ u.blocked ? 'unlock' : 'slash-circle' }}"></i></button>
+                    </form>
+                    {% endif %}
+                </div></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

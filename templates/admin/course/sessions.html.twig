@@ -1,0 +1,41 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}Sessions — {{ course.title }}{% endblock %}
+{% block page_title %}<a href="{{ path('admin_course_index') }}" class="text-muted"><i class="bi bi-arrow-left"></i></a> Sessions · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass p-2 table-wrap">
+            <table class="table table-hover table-admin mb-0">
+                <thead><tr><th>Début</th><th>Mode</th><th>Formateur</th><th>Remplissage</th><th>Attente</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                {% for s in course.sessions %}
+                    <tr class="{{ s.past ? 'opacity-50' }}">
+                        <td>{{ s.startAt|date_fr(true, true) }}</td>
+                        <td>{{ s.mode.label }}{% if s.location %}<br><small class="text-muted">{{ s.location }}</small>{% endif %}</td>
+                        <td>{{ s.trainer ?? '—' }}</td>
+                        <td><div class="d-flex align-items-center gap-2"><div class="progress-cl flex-grow-1"><span data-controller="bar" data-bar-width-value="{{ s.fillRate }}"></span></div><span class="mono small">{{ s.confirmedCount }}/{{ s.capacity }}</span></div></td>
+                        <td>{{ s.waitingCount }}</td>
+                        <td class="text-end"><div class="d-inline-flex gap-1">
+                            <a href="{{ path('admin_enrollment_index', {cours: course.id}) }}" class="btn btn-sm btn-ghost" title="Réservations"><i class="bi bi-people"></i></a>
+                            <a href="{{ path('admin_course_session_edit', {id: s.id}) }}" class="btn btn-sm btn-ghost"><i class="bi bi-pencil"></i></a>
+                            <form method="post" action="{{ path('admin_course_session_delete', {id: s.id}) }}" data-controller="confirm" data-confirm-message-value="Supprimer cette session et ses {{ s.enrollments|length }} réservation(s) ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_session' ~ s.id) }}">
+                                <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6"><div class="empty-state">Aucune session.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass p-4">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-calendar-plus text-cyan me-2"></i>Nouvelle session</h2>
+            {{ form_start(form) }}{{ form_widget(form) }}<button class="btn btn-cyber w-100">Ajouter</button>{{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

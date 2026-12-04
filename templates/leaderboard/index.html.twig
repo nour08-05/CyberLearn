@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}Classement{% endblock %}
+{% block main %}
+<div class="container">
+    <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+            <span class="eyebrow"><span class="live-dot me-1"></span> En direct</span>
+            <h1>Classement</h1>
+            <p class="text-muted mb-0">Mis à jour automatiquement toutes les 30 secondes.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_leaderboard') }}" class="chip {{ tab == 'users' ? 'active' }}"><i class="bi bi-person"></i> Individuel</a>
+            <a href="{{ path('app_leaderboard', {vue: 'equipes'}) }}" class="chip {{ tab == 'teams' ? 'active' }}"><i class="bi bi-people"></i> Équipes</a>
+        </div>
+    </div>
+
+    <turbo-frame id="leaderboard" data-controller="autorefresh">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% set rows = tab == 'users' ? users : teams %}
+            {% if rows|length >= 3 %}
+                <div class="podium mb-4">
+                    {% for pos in [1, 0, 2] %}
+                        {% set r = rows[pos] %}
+                        <div class="glass step {{ pos == 0 ? 'first' }}">
+                            <div class="medal">{{ ['🥇', '🥈', '🥉'][pos] }}</div>
+                            {% if tab == 'users' %}
+                                <span class="avatar {{ pos == 0 ? 'lg' }} my-2">{{ r.initials }}</span>
+                                <div class="fw-bold text-truncate">{{ r.pseudo }}</div>
+                                <div class="mono text-cyan fw-bold">{{ r.score }} pts</div>
+                            {% else %}
+                                <div class="fw-bold text-truncate mt-2">{{ r.team.name }}</div>
+                                <div class="small text-muted">{{ r.members }} membre{{ r.members > 1 ? 's' }}</div>
+                                <div class="mono text-cyan fw-bold">{{ r.score }} pts</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="glass p-2 table-responsive">
+                <table class="table lb-table table-hover">
+                    <thead><tr><th>#</th><th>{{ tab == 'users' ? 'Joueur' : 'Équipe' }}</th><th class="d-none d-md-table-cell">{{ tab == 'users' ? 'Équipe' : 'Membres' }}</th><th class="text-end">Score</th></tr></thead>
+                    <tbody>
+                    {% for r in rows %}
+                        {% if tab == 'users' %}
+                            <tr class="{{ app.user and app.user.id == r.id ? 'me' }}">
+                                <td class="rank">{{ loop.index }}</td>
+                                <td><div class="d-flex align-items-center gap-2"><span class="avatar">{{ r.initials }}</span><strong>{{ r.pseudo }}</strong>{% if app.user and app.user.id == r.id %}<span class="badge text-bg-info">vous</span>{% endif %}</div></td>
+                                <td class="d-none d-md-table-cell text-muted">{{ r.team ? r.team.name : '—' }}</td>
+                                <td class="text-end mono fw-bold text-cyan">{{ r.score }}</td>
+                            </tr>
+                        {% else %}
+                            <tr class="{{ app.user and app.user.team and app.user.team.id == r.team.id ? 'me' }}">
+                                <td class="rank">{{ loop.index }}</td>
+                                <td><strong>{{ r.team.name }}</strong>{% if r.team.description %}<br><small class="text-muted">{{ r.team.description }}</small>{% endif %}</td>
+                                <td class="d-none d-md-table-cell">{{ r.members }}</td>
+                                <td class="text-end mono fw-bold text-cyan">{{ r.score }}</td>
+                            </tr>
+                        {% endif %}
+                    {% else %}
+                        <tr><td colspan="4"><div class="empty-state">Aucune donnée pour l'instant.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-activity text-cyan me-2"></i>Dernières captures</h2>
+                {% for s in activity %}
+                    <div class="feed-item">
+                        <span class="avatar">{{ s.user.initials }}</span>
+                        <div class="flex-grow-1 small"><strong>{{ s.user.pseudo }}</strong> a résolu<br><span class="text-cyan">{{ s.challenge.title }}</span>{% if s.firstBlood %} 🩸{% endif %}</div>
+                        <div class="text-end small"><span class="mono text-success">+{{ s.pointsAwarded }}</span><br><span class="text-muted">{{ s.createdAt|ago }}</span></div>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">Aucune capture récente.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    </turbo-frame>
+</div>
+{% endblock %}

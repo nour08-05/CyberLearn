@@ -1,0 +1,37 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}Réservations{% endblock %}
+{% block page_title %}<i class="bi bi-calendar-check text-cyan me-2"></i>Réservations{% endblock %}
+{% block actions %}<a href="{{ path('admin_enrollment_export', app.request.query.all) }}" class="btn btn-ghost btn-sm"><i class="bi bi-filetype-csv"></i> Export CSV</a>{% endblock %}
+{% block content %}
+<form class="glass p-3 mb-3 row g-2" method="get">
+    <div class="col-md-5"><select name="cours" class="form-select"><option value="">Tous les cours</option>{% for c in courses %}<option value="{{ c.id }}" {{ filters.cours == c.id ? 'selected' }}>{{ c.title }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><select name="statut" class="form-select"><option value="">Tous les statuts</option>{% for s in statuses %}<option value="{{ s.value }}" {{ filters.statut == s.value ? 'selected' }}>{{ s.label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><button class="btn btn-ghost w-100"><i class="bi bi-funnel"></i> Filtrer</button></div>
+</form>
+<div class="glass p-2 table-wrap">
+    <table class="table table-hover table-admin mb-0">
+        <thead><tr><th>Apprenant</th><th>Cours</th><th>Session</th><th>Statut</th><th>Progression</th><th>Réservé</th><th class="text-end">Changer le statut</th></tr></thead>
+        <tbody>
+        {% for e in items %}
+            <tr>
+                <td><strong>{{ e.user.pseudo }}</strong><br><small class="text-muted">{{ e.user.email }}</small></td>
+                <td>{{ e.course.title }}</td>
+                <td class="small">{{ e.session.startAt|date_fr }}</td>
+                <td><span class="badge text-bg-{{ e.status.color }}">{{ e.status.label }}</span></td>
+                <td><div class="d-flex align-items-center gap-2"><div class="progress-cl flex-grow-1"><span data-controller="bar" data-bar-width-value="{{ e.progress }}"></span></div><small class="mono">{{ e.progress }}%</small></div></td>
+                <td class="small text-muted">{{ e.createdAt|ago }}</td>
+                <td class="text-end">
+                    <form method="post" action="{{ path('admin_enrollment_status', {id: e.id}) }}" class="d-inline-flex gap-1">
+                        <input type="hidden" name="_token" value="{{ csrf_token('enroll_status' ~ e.id) }}">
+                        <select name="status" class="form-select form-select-sm">{% for s in statuses %}<option value="{{ s.value }}" {{ e.status == s ? 'selected' }}>{{ s.label }}</option>{% endfor %}</select>
+                        <button class="btn btn-sm btn-ghost"><i class="bi bi-check2"></i></button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7"><div class="empty-state">Aucune réservation.</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

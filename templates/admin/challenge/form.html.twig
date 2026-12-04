@@ -1,0 +1,64 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}{{ isNew ? 'Nouveau défi' : entity.title }}{% endblock %}
+{% block page_title %}<a href="{{ path('admin_challenge_index') }}" class="text-muted"><i class="bi bi-arrow-left"></i></a> {{ isNew ? 'Nouveau défi' : entity.title }}{% endblock %}
+{% block actions %}{% if not isNew %}<a href="{{ path('app_challenge_show', {slug: entity.slug}) }}" class="btn btn-ghost btn-sm"><i class="bi bi-eye"></i> Voir</a>{% endif %}{% endblock %}
+{% block content %}
+{{ form_start(form) }}
+<div class="row g-4" data-controller="slug">
+    <div class="col-lg-8">
+        <div class="glass p-4">
+            <div class="row g-3">
+                <div class="col-md-8">{{ form_row(form.title) }}</div>
+                <div class="col-md-4">{{ form_row(form.points) }}</div>
+                <div class="col-12">{{ form_row(form.slug) }}</div>
+                <div class="col-12">{{ form_row(form.statement) }}</div>
+            </div>
+        </div>
+        <div class="glass p-4 mt-4" data-controller="collection" data-collection-index-value="{{ form.hints|length > 0 ? form.hints|last.vars.name + 1 : 0 }}" data-collection-max-value="3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-lightbulb text-warning me-2"></i>Indices (3 max)</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-collection-target="addButton" data-action="collection#add"><i class="bi bi-plus-lg"></i> Ajouter un indice</button>
+            </div>
+            {{ form_errors(form.hints) }}
+            <div data-collection-target="list">
+                {% for hint in form.hints %}
+                    <div class="collection-item" data-collection-item>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-7">{{ form_row(hint.content) }}</div>
+                            <div class="col-md-2">{{ form_row(hint.cost) }}</div>
+                            <div class="col-md-2">{{ form_row(hint.position) }}</div>
+                            <div class="col-md-1 mb-3"><button type="button" class="btn btn-ghost text-danger" data-action="collection#remove"><i class="bi bi-trash"></i></button></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <template data-collection-target="template">
+                <div class="collection-item" data-collection-item>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-7">{{ form_row(form.hints.vars.prototype.content) }}</div>
+                        <div class="col-md-2">{{ form_row(form.hints.vars.prototype.cost) }}</div>
+                        <div class="col-md-2">{{ form_row(form.hints.vars.prototype.position) }}</div>
+                        <div class="col-md-1 mb-3"><button type="button" class="btn btn-ghost text-danger" data-action="collection#remove"><i class="bi bi-trash"></i></button></div>
+                    </div>
+                </div>
+            </template>
+            {% do form.hints.setRendered %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass p-4">
+            {{ form_row(form.status) }}
+            {{ form_row(form.category) }}
+            {{ form_row(form.course) }}
+            {{ form_row(form.difficulty) }}
+            <hr class="border-secondary">
+            {{ form_row(form.plainFlag) }}
+            <p class="small text-muted"><i class="bi bi-shield-lock"></i> Le flag est haché (HMAC-SHA256) avant enregistrement et ne sera jamais réaffiché.</p>
+            {{ form_row(form.attachmentUpload) }}
+            {% if entity.attachment %}<p class="small text-muted">Fichier actuel : <i class="bi bi-paperclip"></i> {{ entity.attachmentOriginalName }}</p>{% endif %}
+            <button class="btn btn-cyber w-100 mt-2"><i class="bi bi-check2"></i> Enregistrer le défi</button>
+        </div>
+    </div>
+</div>
+{{ form_end(form) }}
+{% endblock %}

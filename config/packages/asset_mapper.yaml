@@ -1,0 +1,13 @@
+framework:
+    asset_mapper:
+        # pas de polyfill chargé depuis un CDN externe (CSP stricte, fonctionne hors ligne)
+        importmap_polyfill: false
+        # The paths to make available to the asset mapper.
+        paths:
+            - assets/
+        missing_import_mode: strict
+
+when@prod:
+    framework:
+        asset_mapper:
+            missing_import_mode: warn

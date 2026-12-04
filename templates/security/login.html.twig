@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block main %}
+<div class="container">
+    <div class="glass auth-card">
+        <div class="text-center mb-4">
+            <span class="brand-logo mx-auto mb-3 d-grid"><i class="bi bi-shield-lock-fill"></i></span>
+            <h1 class="h3 fw-bold">Connexion</h1>
+            <p class="text-muted">Content de vous revoir, agent.</p>
+        </div>
+        {% if error %}
+            <div class="flag-result show wrong mb-3"><i class="bi bi-x-octagon-fill"></i><span>{{ error.messageKey|trans(error.messageData, 'security') }}</span></div>
+        {% endif %}
+        <form method="post" action="{{ path('app_login') }}">
+            <div class="mb-3">
+                <label for="email" class="form-label">Adresse e-mail</label>
+                <input type="email" value="{{ last_username }}" name="email" id="email" class="form-control" autocomplete="email" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Mot de passe</label>
+                <input type="password" name="password" id="password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <div class="form-check mb-4">
+                <input type="checkbox" name="_remember_me" id="remember" class="form-check-input">
+                <label for="remember" class="form-check-label text-muted">Se souvenir de moi</label>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="btn btn-cyber w-100 py-2" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</button>
+        </form>
+        <p class="text-center text-muted mt-4 mb-0">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a></p>
+        <p class="text-center small text-muted mt-2 mb-0"><i class="bi bi-shield-check"></i> 5 tentatives max. par 15 minutes</p>
+    </div>
+</div>
+{% endblock %}

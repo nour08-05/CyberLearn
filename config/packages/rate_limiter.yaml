@@ -1,0 +1,12 @@
+framework:
+    rate_limiter:
+        # 5 soumissions de flag par minute et par utilisateur
+        flag_submission:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+        # 3 créations de compte par heure et par IP
+        registration:
+            policy: 'fixed_window'
+            limit: 3
+            interval: '1 hour'

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><title>Intranet - Connexion</title></head>
+<body>
+  <h1>Intranet RH</h1>
+  <form method="post" action="/login">
+    <input name="user"><input name="pass" type="password">
+    <button>Entrer</button>
+  </form>
+  <!-- TODO (dev) : retirer avant la mise en prod !
+       compte de test : rh_test / Rh2024!
+       flag de recette : CYBER{v13w_s0urc3_4lw4ys} -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

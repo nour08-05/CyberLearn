@@ -1,0 +1,40 @@
+{% set route = app.request.attributes.get('_route') %}
+<nav class="navbar navbar-expand-lg cl-nav" data-controller="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}"><span class="brand-logo"><i class="bi bi-shield-lock-fill"></i></span>CyberLearn</a>
+        <button class="navbar-toggler border-0 text-white" type="button" data-action="navbar#toggle" aria-label="Menu"><i class="bi bi-list fs-2"></i></button>
+        <div class="navbar-collapse" data-navbar-target="menu">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+                <li class="nav-item"><a class="nav-link {{ route starts with 'app_course' ? 'active' }}" href="{{ path('app_course_index') }}"><i class="bi bi-journal-code me-1"></i>Cours</a></li>
+                <li class="nav-item"><a class="nav-link {{ route starts with 'app_challenge' ? 'active' }}" href="{{ path('app_challenge_index') }}"><i class="bi bi-flag me-1"></i>Défis CTF</a></li>
+                <li class="nav-item"><a class="nav-link {{ route == 'app_leaderboard' ? 'active' }}" href="{{ path('app_leaderboard') }}"><i class="bi bi-trophy me-1"></i>Classement</a></li>
+                {% if app.user %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_team' ? 'active' }}" href="{{ path('app_team') }}"><i class="bi bi-people me-1"></i>Équipe</a></li>
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                {% if app.user %}
+                    <span class="score-pill" title="Votre score"><i class="bi bi-lightning-charge-fill"></i> <span data-score>{{ app.user.score }}</span> pts</span>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin_dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-speedometer2"></i> Admin</a>
+                    {% endif %}
+                    <div class="position-relative">
+                        <a href="#" class="d-flex align-items-center gap-2 text-white" data-action="navbar#dropdown">
+                            <span class="avatar">{{ app.user.initials }}</span><span class="d-lg-none">{{ app.user.pseudo }}</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end position-absolute mt-2" >
+                            <div class="px-3 py-2 small text-muted">Connecté en tant que<br><strong class="text-white">{{ app.user.pseudo }}</strong></div>
+                            <a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-grid me-2"></i>Mon tableau de bord</a>
+                            <a class="dropdown-item" href="{{ path('app_profile_edit') }}"><i class="bi bi-gear me-2"></i>Paramètres</a>
+                            <hr class="dropdown-divider border-secondary">
+                            <a class="dropdown-item text-danger" href="{{ logout_path('main') }}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="btn btn-ghost btn-sm">Connexion</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-cyber btn-sm">Créer un compte</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

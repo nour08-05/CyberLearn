@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Paramètres du compte{% endblock %}
+{% block main %}
+<div class="container">
+    <div class="page-head"><a href="{{ path('app_profile') }}" class="small text-muted"><i class="bi bi-arrow-left"></i> Tableau de bord</a><h1 class="mt-2">Paramètres</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass p-4">
+                <h2 class="h5 fw-bold mb-3">Profil</h2>
+                <p class="small text-muted">E-mail : <strong class="text-white">{{ app.user.email }}</strong></p>
+                {{ form_start(profileForm) }}{{ form_row(profileForm.pseudo) }}
+                <button class="btn btn-cyber">Enregistrer</button>{{ form_end(profileForm) }}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass p-4">
+                <h2 class="h5 fw-bold mb-3">Mot de passe</h2>
+                {{ form_start(passwordForm) }}
+                {{ form_row(passwordForm.currentPassword) }}{{ form_row(passwordForm.newPassword.first) }}{{ form_row(passwordForm.newPassword.second) }}
+                <button class="btn btn-cyber">Changer le mot de passe</button>{{ form_end(passwordForm) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

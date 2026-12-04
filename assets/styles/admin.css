@@ -1,0 +1,25 @@
+/* ---------- Back-office ---------- */
+.admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.admin-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: rgba(5, 8, 16, .85); border-right: 1px solid var(--cl-border); padding: 1.2rem .8rem; }
+.admin-side .side-title { font-size: .7rem; text-transform: uppercase; letter-spacing: 2px; color: #475569; margin: 1.2rem .8rem .4rem; }
+.admin-side a { display: flex; align-items: center; gap: .7rem; padding: .55rem .8rem; border-radius: 10px; color: var(--cl-muted); font-weight: 500; font-size: .93rem; }
+.admin-side a:hover { color: #fff; background: rgba(255, 255, 255, .04); }
+.admin-side a.active { color: #fff; background: linear-gradient(90deg, rgba(0, 229, 255, .15), transparent); box-shadow: inset 2px 0 0 var(--cl-cyan); }
+.admin-main { padding: 1.5rem 2rem 3rem; min-width: 0; }
+.admin-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.kpi { padding: 1.1rem 1.2rem; display: flex; gap: 1rem; align-items: center; }
+.kpi .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.kpi .v { font-size: 1.6rem; font-weight: 800; font-family: var(--bs-font-monospace); line-height: 1; }
+.kpi .l { color: var(--cl-muted); font-size: .82rem; }
+.chart-box { position: relative; height: 280px; }
+.admin-toggle { display: none; }
+@media (max-width: 991.98px) {
+    .admin-shell { grid-template-columns: 1fr; }
+    .admin-side { position: fixed; z-index: 1050; width: 260px; transform: translateX(-100%); transition: transform .25s; }
+    .admin-side.show { transform: none; }
+    .admin-main { padding: 1rem; }
+    .admin-toggle { display: inline-flex; }
+}
+.table-admin td, .table-admin th { vertical-align: middle; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+.collection-item { border: 1px solid var(--cl-border); border-radius: 12px; padding: 1rem; margin-bottom: .8rem; background: rgba(255, 255, 255, .02); }

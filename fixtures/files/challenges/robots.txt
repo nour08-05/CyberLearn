@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /backup-2026/
+Disallow: /old/
+# Note interne : le dossier /backup-2026/ contient l'export.
+# Ticket SEC-118 : CYBER{r0b0ts_txt_n_3st_p4s_un_v3rr0u}
+Sitemap: https://shop.example.local/sitemap.xml

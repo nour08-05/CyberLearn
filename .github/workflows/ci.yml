@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+      FLAG_PEPPER: ci-pepper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: intl, pdo_sqlite, mbstring, fileinfo
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: php bin/console lint:yaml config --parse-tags
+      - run: php bin/console lint:twig templates
+      - run: php bin/console lint:container
+      - run: composer audit
+      - name: PHPUnit (si des tests existent)
+        run: |
+          if find tests -name '*Test.php' 2>/dev/null | grep -q .; then php bin/phpunit; else echo "Aucun test pour l'instant"; fi

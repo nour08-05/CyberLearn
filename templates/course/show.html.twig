@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block main %}
+<div class="container c-{{ course.category.color }}">
+    <div class="page-head">
+        <a href="{{ path('app_course_index') }}" class="small text-muted"><i class="bi bi-arrow-left"></i> Catalogue</a>
+        <div class="d-flex gap-3 align-items-center mt-3 flex-wrap">
+            <div class="cat-icon"><i class="bi bi-{{ course.category.icon }}"></i></div>
+            <span class="cat-chip">{{ course.category.name }}</span>
+            <span class="badge rounded-pill border border-{{ course.level.color }} text-{{ course.level.color }}">{{ course.level.label }}</span>
+            <span class="text-muted small"><i class="bi bi-clock"></i> {{ course.durationHours }} heures</span>
+        </div>
+        <h1 class="mt-3">{{ course.title }}</h1>
+        <p class="lead text-muted">{{ course.summary }}</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="glass p-4 p-lg-5 course-content">{{ course.content|markdown }}</article>
+
+            {% set published = course.challenges|filter(c => c.published) %}
+            {% if published|length %}
+                <h2 class="h4 fw-bold mt-5 mb-3"><i class="bi bi-flag text-cyan me-2"></i>Défis liés à ce cours</h2>
+                <div class="row g-3">
+                    {% for challenge in published %}
+                        <div class="col-md-6">{{ include('partials/_challenge_card.html.twig') }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass p-4 mb-4 position-sticky sticky-90">
+                {% if enrollment %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Ma réservation</strong>
+                        <span class="badge text-bg-{{ enrollment.status.color }}">{{ enrollment.status.label }}</span>
+                    </div>
+                    <p class="small text-muted mb-3"><i class="bi bi-calendar-check"></i> {{ enrollment.session.startAt|date_fr(true, true) }}</p>
+                    <div class="d-flex justify-content-between small mb-1"><span>Progression</span><span class="mono">{{ enrollment.progress }} %</span></div>
+                    <div class="progress-cl mb-4"><span data-controller="bar" data-bar-width-value="{{ enrollment.progress }}"></span></div>
+                    {% if is_granted('COURSE_DOWNLOAD', course) and course.supportFile %}
+                        <a href="{{ path('app_course_download', {slug: course.slug}) }}" class="btn btn-cyber w-100 mb-2"><i class="bi bi-file-earmark-pdf me-2"></i>Télécharger le support</a>
+                    {% endif %}
+                    {% if enrollment.cancellable %}
+                        <form method="post" action="{{ path('app_enrollment_cancel', {id: enrollment.id}) }}" data-controller="confirm" data-confirm-message-value="Annuler votre réservation ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ enrollment.id) }}">
+                            <button class="btn btn-ghost w-100 btn-sm"><i class="bi bi-x-circle me-1"></i>Annuler la réservation</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <h2 class="h5 fw-bold mb-1">Réserver une session</h2>
+                    <p class="small text-muted mb-3">Une réservation donne accès au support PDF et au suivi de progression.</p>
+                    {% for s in course.upcomingSessions %}
+                        <div class="glass p-3 mb-2">
+                            <div class="d-flex justify-content-between">
+                                <strong class="small">{{ s.startAt|date_fr(true, true) }}</strong>
+                                <span class="mono small text-cyan" data-controller="countdown" data-countdown-date-value="{{ s.startAt|date('c') }}"></span>
+                            </div>
+                            <div class="small text-muted mb-2"><i class="bi bi-{{ s.mode.value == 'online' ? 'wifi' : 'geo-alt' }}"></i> {{ s.mode.label }}{% if s.location %} · {{ s.location }}{% endif %}{% if s.trainer %} · {{ s.trainer }}{% endif %}</div>
+                            <div class="d-flex justify-content-between small mb-1"><span>{{ s.confirmedCount }}/{{ s.capacity }} places</span><span>{{ s.fillRate }} %</span></div>
+                            <div class="progress-cl mb-2"><span data-controller="bar" data-bar-width-value="{{ s.fillRate }}"></span></div>
+                            {% if app.user %}
+                                <form method="post" action="{{ path('app_session_book', {id: s.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('book' ~ s.id) }}">
+                                    <button class="btn btn-sm w-100 {{ s.full ? 'btn-ghost' : 'btn-cyber' }}">{{ s.full ? 'Liste d\'attente' : 'Réserver ma place' }}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-3"><i class="bi bi-calendar-x"></i>Aucune session à venir.</div>
+                    {% endfor %}
+                    {% if not app.user %}
+                        <a href="{{ path('app_login') }}" class="btn btn-cyber w-100 mt-2">Se connecter pour réserver</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

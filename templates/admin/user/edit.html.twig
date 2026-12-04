@@ -1,0 +1,13 @@
+{% extends 'admin/base.html.twig' %}
+{% block page_title %}<a href="{{ path('admin_user_index') }}" class="text-muted"><i class="bi bi-arrow-left"></i></a> {{ user.pseudo }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6"><div class="glass p-4">{{ form_start(form) }}{{ form_widget(form) }}<button class="btn btn-cyber">Enregistrer</button>{{ form_end(form) }}</div></div>
+    <div class="col-lg-6"><div class="glass p-4">
+        <p class="mb-1"><strong>E-mail :</strong> {{ user.email }}</p>
+        <p class="mb-1"><strong>Score :</strong> {{ user.score }} pts</p>
+        <p class="mb-1"><strong>Soumissions :</strong> {{ user.submissions|length }}</p>
+        <p class="mb-0"><strong>Badges :</strong> {{ user.userBadges|map(b => b.badge.name)|join(', ') ?: '—' }}</p>
+    </div></div>
+</div>
+{% endblock %}

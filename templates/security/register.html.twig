@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Créer un compte{% endblock %}
+{% block main %}
+<div class="container">
+    <div class="glass auth-card">
+        <div class="text-center mb-4">
+            <span class="brand-logo mx-auto mb-3 d-grid"><i class="bi bi-person-plus-fill"></i></span>
+            <h1 class="h3 fw-bold">Rejoindre CyberLearn</h1>
+            <p class="text-muted">Créez votre compte et capturez votre premier flag.</p>
+        </div>
+        {{ form_start(form) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.pseudo) }}
+            {{ form_row(form.plainPassword.first) }}
+            {{ form_row(form.plainPassword.second) }}
+            {{ form_row(form.agreeTerms) }}
+            <button class="btn btn-cyber w-100 py-2 mt-2" type="submit"><i class="bi bi-rocket-takeoff me-2"></i>Créer mon compte</button>
+        {{ form_end(form) }}
+        <p class="text-center text-muted mt-4 mb-0">Déjà inscrit ? <a href="{{ path('app_login') }}">Connexion</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Utilisateur : j.martin
+Algorithme : MD5 (sans sel)
+Empreinte : 0571749e2ac330a7455809c6b0e7af90
+
+Le flag est CYBER{<mot_de_passe>}

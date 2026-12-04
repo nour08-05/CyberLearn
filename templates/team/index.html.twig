@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon équipe{% endblock %}
+{% block main %}
+<div class="container">
+    <div class="page-head"><span class="eyebrow">Jouer en équipe</span><h1>{{ team ? team.name : 'Équipe' }}</h1>{% if team and team.description %}<p class="text-muted">{{ team.description }}</p>{% endif %}</div>
+
+    {% if team %}
+        {% set isCaptain = is_granted('TEAM_MANAGE', team) %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="glass p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Membres ({{ team.members|length }}/{{ constant('App\\Entity\\Team::MAX_MEMBERS') }})</h2>
+                        <span class="mono fs-5 fw-bold text-cyan">{{ team.score }} pts</span>
+                    </div>
+                    {% for m in team.members %}
+                        <div class="feed-item">
+                            <span class="avatar">{{ m.initials }}</span>
+                            <div class="flex-grow-1"><strong>{{ m.pseudo }}</strong>{% if m == team.captain %} <span class="badge text-bg-warning"><i class="bi bi-star-fill"></i> capitaine</span>{% endif %}</div>
+                            <span class="mono text-cyan">{{ m.score }}</span>
+                            {% if isCaptain and m != team.captain %}
+                                <form method="post" action="{{ path('app_team_kick', {id: team.id, member: m.id}) }}" data-controller="confirm" data-confirm-message-value="Retirer {{ m.pseudo }} de l'équipe ?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('team_kick' ~ m.id) }}">
+                                    <button class="btn btn-sm btn-ghost text-danger" title="Exclure"><i class="bi bi-person-dash"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass p-4 mb-3 text-center" data-controller="clipboard">
+                    <div class="small text-muted mb-1">Code d'invitation</div>
+                    <div class="code-box" data-clipboard-target="source">{{ team.inviteCode }}</div>
+                    <button class="btn btn-ghost btn-sm mt-2" data-action="clipboard#copy"><i class="bi bi-clipboard"></i> <span data-clipboard-target="label">Copier</span></button>
+                    {% if isCaptain %}
+                        <form method="post" action="{{ path('app_team_regenerate', {id: team.id}) }}" class="mt-2" data-controller="confirm" data-confirm-message-value="L'ancien code ne fonctionnera plus. Continuer ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('team_code' ~ team.id) }}">
+                            <button class="btn btn-link btn-sm text-muted"><i class="bi bi-arrow-repeat"></i> Régénérer le code</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ path('app_team_leave') }}" data-controller="confirm" data-confirm-message-value="Quitter l'équipe ?">
+                    <input type="hidden" name="_token" value="{{ csrf_token('team_leave') }}">
+                    <button class="btn btn-ghost w-100 text-danger"><i class="bi bi-box-arrow-left me-1"></i>Quitter l'équipe</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="glass p-4 h-100 c-cyan">
+                    <div class="cat-icon mb-3"><i class="bi bi-plus-lg"></i></div>
+                    <h2 class="h5 fw-bold">Créer une équipe</h2>
+                    <p class="text-muted small">Vous en deviendrez le capitaine et recevrez un code à partager ({{ constant('App\\Entity\\Team::MAX_MEMBERS') }} membres max).</p>
+                    {{ form_start(form) }}{{ form_row(form.name) }}{{ form_row(form.description) }}
+                    <button class="btn btn-cyber">Créer l'équipe</button>{{ form_end(form) }}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass p-4 h-100 c-violet">
+                    <div class="cat-icon mb-3"><i class="bi bi-key"></i></div>
+                    <h2 class="h5 fw-bold">Rejoindre une équipe</h2>
+                    <p class="text-muted small">Saisissez le code d'invitation transmis par le capitaine.</p>
+                    <form method="post" action="{{ path('app_team_join') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('team_join') }}">
+                        <input type="text" name="code" class="form-control mono text-uppercase mb-3" placeholder="EX. A1B2C3D4" maxlength="16" required autocomplete="off">
+                        <button class="btn btn-cyber">Rejoindre</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

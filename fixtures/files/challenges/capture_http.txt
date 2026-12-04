@@ -1,0 +1,14 @@
+No.  Time      Source        Destination   Protocol Info
+1    0.000000  10.0.0.23     10.0.0.5      TCP      51544 → 80 [SYN]
+2    0.000310  10.0.0.5      10.0.0.23     TCP      80 → 51544 [SYN, ACK]
+3    0.000402  10.0.0.23     10.0.0.5      TCP      51544 → 80 [ACK]
+4    0.000911  10.0.0.23     10.0.0.5      HTTP     GET /admin/ HTTP/1.1
+
+---- Contenu du paquet 4 ----
+GET /admin/ HTTP/1.1
+Host: 10.0.0.5
+User-Agent: curl/8.5.0
+Accept: */*
+Authorization: Basic YWRtaW46Q1lCRVJ7YjRzMWNfNHV0aF8zbl9jbDQxcn0=
+
+5    0.002113  10.0.0.5      10.0.0.23     HTTP     HTTP/1.1 200 OK (text/html)

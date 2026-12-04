@@ -1,0 +1,39 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block actions %}<a href="{{ path('admin_challenge_new') }}" class="btn btn-cyber btn-sm"><i class="bi bi-plus-lg"></i> Nouveau défi</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    {% for k in [
+        {v: kpis.learners, l: 'Apprenants', i: 'people-fill', c: 'cyan'},
+        {v: kpis.active7, l: 'Actifs (7 jours)', i: 'activity', c: 'green'},
+        {v: kpis.enrollments, l: 'Réservations confirmées', i: 'calendar-check', c: 'violet'},
+        {v: kpis.fillRate, l: 'Remplissage des sessions', i: 'pie-chart', c: 'orange', s: ' %'},
+        {v: kpis.courses, l: 'Cours publiés', i: 'journal-code', c: 'blue'},
+        {v: kpis.challenges, l: 'Défis publiés', i: 'flag', c: 'pink'},
+        {v: kpis.solves, l: 'Flags capturés', i: 'check2-circle', c: 'green'},
+        {v: kpis.submissions > 0 ? (100 * kpis.solves / kpis.submissions)|round : 0, l: 'Taux de réussite global', i: 'bullseye', c: 'cyan', s: ' %'}
+    ] %}
+        <div class="col-6 col-xl-3">
+            <div class="glass kpi c-{{ k.c }}">
+                <div class="ic"><i class="bi bi-{{ k.i }}"></i></div>
+                <div><div class="v" data-controller="counter" data-counter-to-value="{{ k.v }}" data-counter-suffix-value="{{ k.s ?? '' }}">{{ k.v }}{{ k.s ?? '' }}</div><div class="l">{{ k.l }}</div></div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+<div class="row g-4">
+    <div class="col-xl-8"><div class="glass p-4"><h2 class="h6 fw-bold mb-3">Inscriptions et réservations par semaine</h2><div class="chart-box">{{ render_chart(growth) }}</div></div></div>
+    <div class="col-xl-4"><div class="glass p-4 h-100"><h2 class="h6 fw-bold mb-3">Statut des réservations</h2><div class="chart-box">{{ render_chart(donut) }}</div></div></div>
+    <div class="col-xl-6"><div class="glass p-4"><h2 class="h6 fw-bold mb-3">Taux de réussite par catégorie</h2><div class="chart-box">{{ render_chart(success) }}</div></div></div>
+    <div class="col-xl-6"><div class="glass p-4"><h2 class="h6 fw-bold mb-3">Utilisation des indices</h2><div class="chart-box">{{ render_chart(hints) }}</div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="glass p-4 h-100"><h2 class="h6 fw-bold mb-3 text-success"><i class="bi bi-graph-up-arrow me-1"></i> Plus résolus</h2>
+        {% for c in mostSolved %}<div class="feed-item"><span class="flex-grow-1 small">{{ c.title }}</span><span class="mono">{{ c.solveCount }}</span></div>{% endfor %}</div></div>
+    <div class="col-md-6 col-xl-3"><div class="glass p-4 h-100"><h2 class="h6 fw-bold mb-3 text-danger"><i class="bi bi-graph-down-arrow me-1"></i> Moins résolus</h2>
+        {% for c in leastSolved %}<div class="feed-item"><span class="flex-grow-1 small">{{ c.title }}</span><span class="mono">{{ c.solveCount }}</span></div>{% endfor %}</div></div>
+    <div class="col-md-6 col-xl-3"><div class="glass p-4 h-100"><h2 class="h6 fw-bold mb-3"><i class="bi bi-lightning me-1 text-cyan"></i> Dernières captures</h2>
+        {% for s in recent %}<div class="feed-item small"><span class="flex-grow-1"><strong>{{ s.user.pseudo }}</strong> · {{ s.challenge.title }}</span><span class="text-muted">{{ s.createdAt|ago }}</span></div>{% endfor %}</div></div>
+    <div class="col-md-6 col-xl-3"><div class="glass p-4 h-100"><div class="d-flex justify-content-between"><h2 class="h6 fw-bold mb-3"><i class="bi bi-journal-text me-1 text-warning"></i> Audit</h2><a href="{{ path('admin_audit_index') }}" class="small">Tout →</a></div>
+        {% for l in audit %}<div class="feed-item small"><code class="flex-grow-1">{{ l.action }}</code><span class="text-muted">{{ l.createdAt|ago }}</span></div>{% endfor %}</div></div>
+</div>
+{% endblock %}

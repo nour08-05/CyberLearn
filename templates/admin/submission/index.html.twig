@@ -1,0 +1,39 @@
+{% extends 'admin/base.html.twig' %}
+{% block admin_title %}Soumissions{% endblock %}
+{% block page_title %}<i class="bi bi-send-check text-cyan me-2"></i>Soumissions{% endblock %}
+{% block content %}
+<form class="glass p-3 mb-3 row g-2" method="get">
+    <div class="col-md-4"><select name="defi" class="form-select"><option value="">Tous les défis</option>{% for c in challenges %}<option value="{{ c.id }}" {{ filters.defi == c.id ? 'selected' }}>{{ c.title }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><input type="search" name="pseudo" value="{{ filters.pseudo }}" class="form-control" placeholder="Pseudo"></div>
+    <div class="col-md-3"><select name="resultat" class="form-select"><option value="">Tous les résultats</option><option value="ok" {{ filters.resultat == 'ok' ? 'selected' }}>Correctes</option><option value="ko" {{ filters.resultat == 'ko' ? 'selected' }}>Incorrectes</option></select></div>
+    <div class="col-md-2"><button class="btn btn-ghost w-100"><i class="bi bi-funnel"></i> Filtrer</button></div>
+</form>
+<p class="small text-muted"><i class="bi bi-info-circle"></i> Les tentatives sont stockées sous forme d'empreinte HMAC : même l'administrateur ne voit pas les flags saisis.</p>
+<div class="glass p-2 table-wrap">
+    <table class="table table-hover table-admin mb-0">
+        <thead><tr><th>Date</th><th>Utilisateur</th><th>Défi</th><th>Résultat</th><th>Points</th><th>Empreinte</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+        {% for s in items %}
+            <tr class="{{ s.invalidated ? 'opacity-50' }}">
+                <td class="small">{{ s.createdAt|date('d/m/Y H:i:s') }}</td>
+                <td>{{ s.user.pseudo }}</td>
+                <td>{{ s.challenge.title }}</td>
+                <td>{% if s.invalidated %}<span class="badge text-bg-secondary">Invalidée</span>{% elseif s.correct %}<span class="badge text-bg-success">Correct{{ s.firstBlood ? ' 🩸' }}</span>{% else %}<span class="badge text-bg-danger">Incorrect</span>{% endif %}</td>
+                <td class="mono">{{ s.pointsAwarded }}</td>
+                <td><code class="small">{{ s.submittedHash|slice(0, 12) }}…</code></td>
+                <td class="text-end">
+                    {% if s.correct and not s.invalidated %}
+                        <form method="post" action="{{ path('admin_submission_invalidate', {id: s.id}) }}" data-controller="confirm" data-confirm-message-value="Invalider cette résolution et retirer {{ s.pointsAwarded }} points à {{ s.user.pseudo }} ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('invalidate' ~ s.id) }}">
+                            <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-slash-circle"></i> Invalider</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7"><div class="empty-state">Aucune soumission.</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
