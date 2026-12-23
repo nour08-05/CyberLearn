@@ -63,7 +63,10 @@ final class ChallengeSolver
                 ->setIsCorrect($correct);
             $this->em->persist($submission);
 
-            if (!$correct || $alreadySolved) {
+            // réponse déjà invalidée par un admin : aucun point
+            $banned = $this->submissions->count(['user' => $user, 'challenge' => $challenge, 'isInvalidated' => true]) > 0;
+            $result['invalidated'] = $banned;
+            if (!$correct || $alreadySolved || $banned) {
                 return;
             }
 

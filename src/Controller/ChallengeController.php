@@ -96,6 +96,8 @@ class ChallengeController extends AbstractController
 
         if (!$r['correct']) {
             $payload = ['status' => 'wrong', 'message' => 'Mauvais flag. Essayez encore !', 'remaining' => $limit->getRemainingTokens()];
+        } elseif ($r['invalidated'] ?? false) {
+            $payload = ['status' => 'already', 'message' => 'Flag correct, mais votre résolution a été invalidée par un administrateur : aucun point.'];
         } elseif ($r['alreadySolved']) {
             $payload = ['status' => 'already', 'message' => 'Correct, mais vous aviez déjà résolu ce défi.'];
         } else {
@@ -125,11 +127,11 @@ class ChallengeController extends AbstractController
         }
         /** @var User $user */
         $user = $this->getUser();
-        if ($solver->hasSolved($user, $challenge)) {
-            $this->addFlash('info', 'Défi déjà résolu : indice affiché sans coût.');
-        }
+        $solved = $solver->hasSolved($user, $challenge);
         if ($solver->unlockHint($user, $hint)) {
-            $this->addFlash('warning', sprintf('Indice débloqué : −%d points sur ce défi.', $hint->getCost()));
+            $solved
+                ? $this->addFlash('info', 'Défi déjà résolu : indice affiché sans coût.')
+                : $this->addFlash('warning', sprintf('Indice débloqué : −%d points sur ce défi.', $hint->getCost()));
         }
 
         return $this->redirectToRoute('app_challenge_show', ['slug' => $challenge->getSlug(), '_fragment' => 'indices']);

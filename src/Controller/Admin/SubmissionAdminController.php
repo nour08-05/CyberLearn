@@ -39,7 +39,10 @@ class SubmissionAdminController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         if ($submission->isCorrect() && !$submission->isInvalidated()) {
-            $submission->setIsInvalidated(true);
+            // invalide aussi les autres bonnes réponses du même joueur sur ce défi
+            foreach ($em->getRepository(Submission::class)->findBy(['user' => $submission->getUser(), 'challenge' => $submission->getChallenge(), 'isCorrect' => true]) as $s) {
+                $s->setIsInvalidated(true);
+            }
             $submission->getUser()->addScore(-$submission->getPointsAwarded());
             if ($submission->getPointsAwarded() > 0) {
                 $submission->getChallenge()->setSolveCount($submission->getChallenge()->getSolveCount() - 1);
